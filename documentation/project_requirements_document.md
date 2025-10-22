@@ -1,117 +1,97 @@
-# Project Requirements Document: codeguide-starter
-
----
+# Helpdesk AI Ticketing System: Project Requirements Document
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+The Helpdesk AI Ticketing System is a full-stack web application designed to simplify and automate customer support through a user-friendly interface and AI-powered assistance. At its core, the platform allows users to log in, submit support tickets with structured statuses (open, on-progress, resolved, done), and track their progress on an interactive dashboard. Behind the scenes, an AI assistant is available to answer common questions and guide users through troubleshooting steps, reducing wait times and support overhead.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
-
----
+This project is being built to provide a scalable, modern helpdesk solution that combines proven web technologies (Next.js, TypeScript, PostgreSQL) with AI capabilities. Key objectives include secure user authentication, a responsive ticket management UI, reliable data persistence, and seamless AI integration. Success will be measured by user adoption, fast ticket resolution times, and positive feedback on the AI assistant’s accuracy and helpfulness.
 
 ## 2. In-Scope vs. Out-of-Scope
 
-### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+In-Scope (Version 1):
+- User registration, login, and logout with email/password via `better-auth`.
+- Ticket CRUD operations (create, read, update status, delete) with four defined statuses (`open`, `on-progress`, `resolved`, `done`).
+- Interactive dashboard listing tickets in a table or card view, with status badges and filtering.
+- AI assistant chat interface for asking general or ticket-specific questions.
+- RESTful API routes under `/api/tickets` and `/api/ai/ask` using Next.js API Routes.
+- PostgreSQL database schema (Drizzle ORM) including `users` and `tickets` tables.
+- Basic theming (light/dark mode) and responsive design using Tailwind CSS and `shadcn/ui`.
+- Containerized local development with Docker and deployment on Vercel.
 
-### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
-
----
+Out-of-Scope (Planned for Later Phases):
+- Real-time updates via WebSockets or server-sent events.
+- Role-based access control beyond basic user vs agent distinction (e.g., granular permissions).
+- In-depth analytics dashboards, advanced reporting, or SLA monitoring.
+- Email or SMS notifications (will consider background job processing in v2).
+- Mobile-native applications (iOS/Android).
+- Offline support or progressive web app (PWA) features.
 
 ## 3. User Flow
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
+A new user lands on the homepage and navigates to the registration page, where they sign up with their email and a secure password. After verifying their email (if enabled), they log in and arrive at the Dashboard. Here, they see a list of their existing tickets—each displayed as a card or table row with a title, brief description, creation date, and a colored status badge. A prominent “Create Ticket” button opens a form modal for submitting new requests.
 
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
-
----
+Once a ticket is submitted, the user can click on it to view detailed information, add comments, or update its status if allowed. At any point, they can click the AI assistant icon in the bottom corner to open a chat window, type questions (e.g., “Why is my ticket pending?”), and receive real-time AI responses. Agents (support staff) follow a similar path: they log in, see all tickets assigned to them or unassigned, change statuses, and use the AI tool to draft replies or find knowledge base articles.
 
 ## 4. Core Features
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
-
----
+- **User Authentication & Authorization**: Secure signup/login/logout with session management.  
+- **Ticket CRUD**: Create, view, update (status transitions), and delete tickets via REST API.  
+- **Ticket Status Workflow**: Enforce four statuses (`open`, `on-progress`, `resolved`, `done`) with server-side validation.  
+- **Interactive Dashboard**: List and filter tickets; status badges; pagination or infinite scroll.  
+- **Ticket Detail View**: Show full description, history, comments section.  
+- **AI Assistant**: Chat interface calling an AI model endpoint to answer user queries.  
+- **Theming**: Light and dark mode switch.  
+- **Notifications**: In-app toasts for actions (ticket created, status changed).  
+- **Validation & Error Handling**: Zod schemas for request bodies and centralized error responses.  
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
+Frontend:
+- Next.js (App Router) with React and TypeScript  
+- `shadcn/ui` for pre-built, themeable components  
+- Tailwind CSS for styling  
+- Lucide React icons and Recharts for data visualizations  
+- Sonner for toast notifications
 
----
+Backend:
+- Next.js API Routes (TypeScript)  
+- `better-auth` for authentication flows  
+- Drizzle ORM for PostgreSQL schema definitions and queries  
+- Zod for input validation
+
+AI Integration:
+- OpenAI GPT-4 (or alternative like Claude) via secure server-side API call  
+- Streaming or batched responses fed to the chat UI
+
+Infrastructure & Deployment:
+- Docker Compose for local Postgres and app environment  
+- Vercel for CI/CD and hosting  
+- ESLint and Prettier for code quality  
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
-
----
+- **Performance**: API responses under 200ms for simple queries; initial page load under 2s on 3G.  
+- **Scalability**: Stateless API routes; database indexing on `status` and `userId` fields.  
+- **Security**: OWASP Top 10 compliance; HTTPS enforced; JWT/session tokens; rate limiting on AI endpoint.  
+- **Usability**: WCAG AA accessibility standards; responsive across desktop and mobile.  
+- **Reliability**: 99.9% uptime; error monitoring with Sentry or similar.
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
-
----
+- GPT-4 (or equivalent) API keys are available and integrated securely.  
+- The team has access to a PostgreSQL 14+ instance.  
+- Vercel deployment must support environment variables for secrets.  
+- Users have modern browsers supporting ES6 modules and CSS variables.  
+- Initial user roles are only `user` and `agent`; no multi-tenant or enterprise tier.
 
 ## 8. Known Issues & Potential Pitfalls
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
-
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+- **API Rate Limits**: Hitting AI provider limits; mitigate with caching common prompts and fallbacks.  
+- **Concurrency**: Two agents updating the same ticket; use optimistic locking or version fields.  
+- **Large Ticket Lists**: Slow rendering or DB timeouts; implement pagination or infinite scrolling.  
+- **Data Validation Gaps**: Enforce strict Zod schemas to avoid invalid statuses.  
+- **Deployment Differences**: Local Docker vs. Vercel environment variables; document deployment steps clearly.  
+- **AI Hallucinations**: Provide system prompts and limit scope to ticket context to reduce incorrect responses.
 
 ---
-
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+This document outlines the functional and non-functional requirements for the first version of the Helpdesk AI Ticketing System. It is intended as the single source of truth for all subsequent technical designs and development tasks.

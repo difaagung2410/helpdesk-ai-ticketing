@@ -1,90 +1,135 @@
 # Tech Stack Document
 
-This document explains the key technologies chosen for the **codeguide-starter** project. It’s written in everyday language so anyone—technical or not—can understand why each tool was picked and how it supports the application.
+This document explains, in everyday terms, the technology choices behind the **Helpdesk AI Ticketing System**. Each section shows what we picked, why we picked it, and how it helps users and developers.
 
 ## 1. Frontend Technologies
-The frontend is everything the user sees and interacts with. For this project, we’ve used:
+
+We chose a set of tools that let us build a fast, clear, and attractive user interface for submitting and tracking helpdesk tickets.
 
 - **Next.js (App Router)**
-  - A React framework that makes page routing, server-side rendering, and API routes very simple.
-  - Enhances user experience by pre-rendering pages on the server or at build time, leading to faster initial load.
-- **React 18**
-  - The underlying library for building user interfaces with reusable components.
-  - Provides a smooth, interactive experience thanks to its virtual DOM and modern hooks.
-- **TypeScript**
-  - A superset of JavaScript that adds types (labels for data).
-  - Helps catch errors early during development and makes the code easier to maintain.
-- **CSS (globals.css & theme.css)**
-  - **globals.css** applies base styles (fonts, colors, resets) across the entire app.
-  - **dashboard/theme.css** defines the look and feel specific to the dashboard area.
-  - This separation keeps styles organized and avoids accidental style conflicts.
+  • Provides page routing, server-side rendering, and API endpoints in one framework.  
+  • Lets us load pages quickly (good for user experience) and handle data securely on the server.
 
-By combining these tools, we have a clear structure (Next.js folders for pages and layouts), safer code (TypeScript), and flexible styling with vanilla CSS.
+- **React**
+  • The core library for building reusable UI components (buttons, tables, forms).  
+  • Makes it easy to update parts of the page without reloading everything.
+
+- **shadcn/ui**
+  • A ready-made collection of React-based UI components (cards, tables, badges, dialogs).  
+  • Speeds up development and ensures a consistent look and feel for ticket lists and status labels.
+
+- **Tailwind CSS**
+  • A utility-first styling framework that lets us write CSS quickly and uniformly.  
+  • Simplifies theming (light/dark mode) and responsive layouts for mobile and desktop.
+
+- **Lucide React**
+  • A library of simple, customizable icons (e.g., status symbols for open or closed tickets).  
+  • Helps convey meaning at a glance.
+
+- **Recharts**
+  • A charting library for React.  
+  • Enables ticket statistics and visual reports (e.g., number of resolved tickets over time).
+
+- **Sonner**
+  • A lightweight notifications library.  
+  • Displays success or error messages ("Ticket created!", "Update failed.") without page reloads.
+
+- **TypeScript**
+  • Adds type safety to JavaScript, catching mistakes early in development.  
+  • Ensures components and data structures (like ticket objects) are used correctly.
 
 ## 2. Backend Technologies
-The backend handles data, user accounts, and the logic behind the scenes. Our choices here are:
+
+Our backend choices power data storage, authentication, and the “brains” behind AI features.
 
 - **Next.js API Routes**
-  - Allows us to write server-side code (`route.ts` files) alongside our frontend in the same project.
-  - Runs on Node.js, so we can handle requests like sign-up, sign-in, and data fetching in one place.
-- **Node.js Runtime**
-  - The JavaScript environment on the server that executes our API routes.
-- **bcrypt** (npm package)
-  - A library for hashing passwords securely before storing them.
-  - Ensures that even if someone got access to our data, raw passwords aren’t visible.
-- **(Optional) NextAuth.js or JWT**
-  - While this starter kit shows a custom authentication flow, it can easily integrate services like NextAuth.js for email-based login or JWT (JSON Web Tokens) for stateless sessions.
+  • Allows us to build RESTful endpoints (`/api/tickets`, `/api/ai/ask`) alongside our pages.  
+  • Keeps frontend and backend code in one project, simplifying development.
 
-These components work together to receive user credentials, verify or store them securely, manage sessions or tokens, and deliver protected data back to the frontend.
+- **better-auth**
+  • A secure user authentication and authorization library.  
+  • Manages user sign-up, login, logout, and session handling out of the box.
+
+- **PostgreSQL**
+  • A robust, open-source relational database.  
+  • Stores user accounts, tickets, comments, and relationships between them.
+
+- **Drizzle ORM**
+  • A TypeScript-first ORM (Object-Relational Mapper).  
+  • Lets us define database schemas in code (e.g., `tickets` table with `status` enum) and run safe migrations.
+
+- **Zod** (optional but recommended)
+  • A schema validation library.  
+  • Ensures incoming data (like new ticket details) meets expected formats before saving to the database.
 
 ## 3. Infrastructure and Deployment
-Infrastructure covers where and how we host the app, as well as how changes get delivered:
+
+We set up a modern development environment and a reliable hosting pipeline.
+
+- **Docker**
+  • Containerizes the application and database (PostgreSQL) so your local setup matches production.  
+  • One command brings up the entire environment, avoiding “works on my machine” issues.
+
+- **Vercel**
+  • A cloud platform tailored for Next.js.  
+  • Handles building, deploying, and serving our app with minimal configuration.
 
 - **Git & GitHub**
-  - Version control system (Git) and remote hosting (GitHub) keep track of all code changes and allow team collaboration.
-- **Vercel (or Netlify)**
-  - A popular hosting service optimized for Next.js, with one-click deployments and global content delivery.
-  - Automatically rebuilds and deploys the site whenever code is pushed to the main branch.
-- **GitHub Actions (CI/CD)**
-  - Automates tasks like linting (ESLint), formatting (Prettier), and running any tests you add.
-  - Ensures that only clean, tested code goes live.
+  • Version control via Git for tracking changes and collaborating.  
+  • GitHub for code hosting, pull requests, and issue tracking.
 
-Together, these tools provide a reliable, scalable setup where every code change is tested and deployed quickly, with minimal manual work.
+- **GitHub Actions**
+  • Automates testing and builds on every push or pull request.  
+  • Ensures code quality checks (linting, type checks) before merging.
 
 ## 4. Third-Party Integrations
-While this starter kit is minimal by design, it already includes or can easily add:
 
-- **bcrypt**
-  - For secure password hashing (included as an npm dependency).
-- **NextAuth.js** (optional)
-  - A full-featured authentication library supporting email/password, OAuth, and more.
-- **Sentry or LogRocket** (optional)
-  - For real-time error tracking and performance monitoring in production.
+These services extend core functionality without heavy in-house development.
 
-These integrations help extend the app’s capabilities without building every feature from scratch.
+- **AI Service (e.g., OpenAI or Anthropic)**
+  • Powers the AI chat assistant for answering user questions or guiding ticket resolution.  
+  • Integrated via a secure API endpoint (`/api/ai/ask`).
+
+- **Email Sending (Resend or Nodemailer)**
+  • Sends notifications when tickets are created or status changes.  
+  • Runs in the background, so users get timely updates without slowing down the main app.
+
+- **WebSockets or Server-Sent Events** (optional)
+  • Enables real-time pushes (e.g., ticket status updates) to the user’s dashboard.  
+  • Improves the interactive feel, so users don’t need to refresh manually.
 
 ## 5. Security and Performance Considerations
-We’ve baked in several measures to keep users safe and the app running smoothly:
 
-Security:
-- Passwords are never stored in plain text—bcrypt hashes them with a random salt.
-- API routes can implement CSRF protection and input validation to block malicious requests.
-- Session tokens or cookies are marked secure and HttpOnly to prevent theft via JavaScript.
+We built in safeguards and optimizations to keep data safe and the experience smooth.
 
-Performance:
-- Server-side rendering (SSR) and static site generation (SSG) in Next.js deliver pages faster.
-- Code splitting and lazy-loaded components ensure users only download what they need.
-- Global CSS and theme files are small and cached by the browser for quick repeat visits.
+- **Authentication & Authorization**
+  • `better-auth` handles secure password hashing and session tokens.  
+  • Role-based access can be added (regular users vs. helpdesk agents).
 
-These strategies work together to give users a fast, secure experience every time.
+- **Data Validation**
+  • Using Zod on every API route prevents invalid or malicious payloads.  
+  • Protects database integrity and helps prevent runtime errors.
+
+- **Environment Variables**
+  • Secrets (API keys, database URLs) are stored outside of code in secure environment variables.  
+  • Prevents accidental exposure in public repositories.
+
+- **HTTPS & CDN**
+  • Vercel automatically provides HTTPS and global content delivery, speeding up load times worldwide.  
+  • Static assets (CSS, images) are served from edge servers.
+
+- **Code Splitting & Caching**
+  • Next.js breaks code into small bundles, loading only what’s needed per page.  
+  • Built-in caching and incremental static regeneration reduce server load and improve response times.
 
 ## 6. Conclusion and Overall Tech Stack Summary
-In building **codeguide-starter**, we chose technologies that:
 
-- Align with modern web standards (Next.js, React, TypeScript).
-- Provide a clear, file-based project structure for rapid onboarding.
-- Offer built-in support for server-side rendering, API routes, and static assets.
-- Emphasize security through password hashing, session management, and safe defaults.
-- Enable easy scaling and future enhancements via modular code and optional integrations.
+Our choices align tightly with the project’s goal: a secure, scalable, and user-friendly AI-powered helpdesk ticketing system.
 
-This stack strikes a balance between simplicity for newcomers and flexibility for experienced teams. It accelerates development of a secure authentication flow and a polished dashboard, while leaving room to plug in databases, test suites, and advanced features as the project grows.
+- We use **Next.js** and **React** for a unified frontend/backend codebase, enhanced by **shadcn/ui** and **Tailwind CSS** for rapid, consistent interface design.
+- User management is covered securely via **better-auth**, with **PostgreSQL** and **Drizzle ORM** ensuring reliable data storage and type safety.
+- **Docker** and **Vercel** guarantee smooth development-to-production workflows, backed by **GitHub Actions** for continuous quality checks.
+- Third-party services like an **AI provider** and **email API** accelerate key features without reinventing the wheel.
+- Security measures (data validation, HTTPS, role-based sessions) and performance optimizations (code splitting, CDN, edge caching) deliver a safe, responsive experience.
+
+Together, these technologies form a modern, maintainable foundation that meets user needs today and can grow with new features tomorrow.
